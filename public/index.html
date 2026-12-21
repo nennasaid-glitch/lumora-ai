@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUMORA AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b0a;color:#eef5f1;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:22px 6%;border-bottom:1px solid #26372f;display:flex;justify-content:space-between}
+.brand{font-size:25px;font-weight:bold;letter-spacing:3px}
+.sub{font-size:10px;color:#c5d0ca;letter-spacing:2px}
+.online{color:#00d98b}
+main{max-width:760px;margin:65px auto;padding:20px;text-align:center}
+.logo{margin:auto auto 25px;width:85px;height:85px;border:2px solid #00d98b;border-radius:25px;display:grid;place-items:center;color:#00d98b;font-size:50px;font-weight:bold}
+h1{font-size:34px}
+p{color:#c5d0ca}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0}
+.card{background:#111715;border:1px solid #304239;border-radius:14px;padding:20px 12px;color:white;cursor:pointer}
+.card:hover{border-color:#00d98b}
+#chat{display:flex;flex-direction:column;gap:12px;text-align:left}
+.msg{padding:14px;border-radius:14px;max-width:90%;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#06432e;align-self:flex-end}
+.bot{background:#111715;align-self:flex-start}
+form{display:flex;gap:10px;margin-top:18px;background:#111715;border:1px solid #304239;border-radius:15px;padding:8px}
+input{flex:1;min-width:0;background:none;border:0;outline:0;color:white;padding:12px;font-size:16px}
+button.send{background:#00d98b;border:0;border-radius:12px;width:48px;font-size:23px}
+footer{text-align:center;color:#718078;font-size:11px;padding:25px}
+@media(max-width:600px){.cards{grid-template-columns:1fr}main{margin:35px auto}}
+</style>
+</head>
+<body>
+<header>
+<div><div class="brand">LUMORA.</div><div class="sub">ARTIFICIAL INTELLIGENCE</div></div>
+<div class="online">● ONLINE</div>
+</header>
+<main>
+<div class="logo">L</div>
+<h1>Добро пожаловать в LUMORA</h1>
+<p>Свет идей. Сила интеллекта. Чем я могу тебе помочь?</p>
+<div class="cards">
+<button class="card" onclick="fill('Помоги мне с учёбой и знаниями')">Помощь с учёбой и знаниями</button>
+<button class="card" onclick="fill('Предложи новые идеи и творчество')">Новые идеи и творчество</button>
+<button class="card" onclick="fill('Ответь на мой вопрос')">Ответы на любые вопросы</button>
+</div>
+<div id="chat"></div>
+<form id="form">
+<input id="message" placeholder="Напиши сообщение..." autocomplete="off">
+<button class="send">↑</button>
+</form>
+</main>
+<footer>LUMORA AI · YOUR INTELLIGENT ASSISTANT</footer>
+<script>
+const input=document.getElementById('message');
+function fill(text){input.value=text;input.focus()}
+function add(text,cls){
+ const el=document.createElement('div');
+ el.className='msg '+cls;
+ el.textContent=text;
+ document.getElementById('chat').appendChild(el);
+}
+document.getElementById('form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const message=input.value.trim();
+ if(!message)return;
+ add(message,'user');input.value='';
+ try{
+ const response=await fetch('/api/chat',{
+ method:'POST',
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({message})
+ });
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'Ошибка');
+ add(data.reply||'Нет ответа','bot');
+ }catch(error){add('Не удалось подключиться к ИИ: '+error.message,'bot')}
+});
+</script>
+</body>
+</html>
