@@ -1,9 +1,7 @@
+
 {
   "name": "lumora-ai",
   "private": true,
-  "version": "1.0.1",
-  "type": "module",
-  "dependencies": {
-    "@google/genai": "^1.0.0"
-  }
+  "version": "1.0.2",
+  "type": "module"
 }
